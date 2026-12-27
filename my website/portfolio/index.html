@@ -1,0 +1,2631 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="white">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <title>Tuna Suzgun</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Newsreader:ital,wght@1,400&display=swap" rel="stylesheet" />
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS & THEME SYSTEM
+       ========================================================================== */
+    :root,
+    [data-theme="white"] {
+      --bg: #FFFFFF;
+      --surface: #FAFAFA;
+      --ink: #111111;
+      --muted: #767676;
+      --faint: #A3A3A3;
+      --line: #E6E6E6;
+      --accent: #4B5C4E; /* Desaturated sage-oxide */
+      --backdrop: rgba(255, 255, 255, 0.84);
+      --lightbox-bg: rgba(255, 255, 255, 0.985);
+      --membrane-opacity: 0.045;
+      --shadow-float: 0 18px 42px rgba(0, 0, 0, 0.08);
+      --shadow-dossier: 0 28px 80px rgba(0, 0, 0, 0.09);
+
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+      --font-serif: 'Newsreader', Georgia, serif;
+
+      --sidebar-w: 220px;
+      --topbar-h: 48px;
+      --ease-viscous: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    [data-theme="dark"] {
+      --bg: #0C0C0C;
+      --surface: #131313;
+      --ink: #F2F2F2;
+      --muted: #8A8A8A;
+      --faint: #595959;
+      --line: #222222;
+      --accent: #687E6B;
+      --backdrop: rgba(12, 12, 12, 0.86);
+      --lightbox-bg: rgba(10, 10, 10, 0.985);
+      --membrane-opacity: 0.07;
+      --shadow-float: 0 22px 48px rgba(0, 0, 0, 0.55);
+      --shadow-dossier: 0 32px 90px rgba(0, 0, 0, 0.65);
+    }
+
+    /* ==========================================================================
+       2. BASE RESET & TYPOGRAPHY
+       ========================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      font-size: 16px;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      background-color: var(--bg);
+      color: var(--ink);
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: var(--font-sans);
+      background-color: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+      overflow-x: hidden;
+      transition: background-color 0.35s var(--ease-viscous), color 0.35s var(--ease-viscous);
+    }
+
+    body.no-scroll {
+      overflow: hidden;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      font: inherit;
+      color: inherit;
+      background: none;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+    }
+
+    button:focus-visible,
+    a:focus-visible {
+      outline: 1px solid var(--ink);
+      outline-offset: 3px;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      letter-spacing: 0.02em;
+    }
+
+    /* ==========================================================================
+       3. SUBTLE ORGANIC MEMBRANE BACKGROUND CANVAS
+       ========================================================================== */
+    #membraneCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 0;
+      opacity: var(--membrane-opacity);
+      transition: opacity 0.4s ease;
+    }
+
+    /* ==========================================================================
+       4. SHELL LAYOUT (SIDEBAR + TOPBAR + MAIN CANVAS)
+       ========================================================================== */
+    .shell {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+      display: flex;
+    }
+
+    /* Left Fixed Sidebar */
+    .sidebar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: var(--sidebar-w);
+      padding: 16px 24px 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background-color: transparent;
+      z-index: 40;
+      transition: transform 0.38s var(--ease-viscous), background-color 0.35s var(--ease-viscous);
+    }
+
+    .sidebar-top {
+      display: flex;
+      flex-direction: column;
+      gap: 32px;
+    }
+
+    .brand {
+      font-size: 13.5px;
+      font-weight: 500;
+      letter-spacing: -0.025em;
+      color: var(--ink);
+      display: inline-block;
+      line-height: 16px;
+    }
+
+    .nav-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .nav-link {
+      display: inline-block;
+      font-size: 13px;
+      font-weight: 400;
+      letter-spacing: -0.015em;
+      color: var(--muted);
+      transition: color 0.2s ease;
+    }
+
+    .nav-link:hover,
+    .nav-link.active {
+      color: var(--ink);
+    }
+
+    .nav-link.active {
+      font-weight: 500;
+    }
+
+    .sidebar-works-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .sidebar-section-label {
+      color: var(--faint);
+      text-transform: uppercase;
+      font-size: 9.5px;
+      letter-spacing: 0.08em;
+    }
+
+    .sidebar-work-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .sidebar-work-btn {
+      width: 100%;
+      text-align: left;
+      font-size: 12.5px;
+      font-weight: 400;
+      letter-spacing: -0.015em;
+      color: var(--muted);
+      padding: 2px 0;
+      transition: opacity 0.38s var(--ease-viscous), color 0.2s ease;
+    }
+
+    .sidebar-work-list:hover .sidebar-work-btn:not(:hover) {
+      opacity: 0.25;
+    }
+
+    .sidebar-work-btn:hover,
+    .sidebar-work-btn.active {
+      color: var(--ink);
+      opacity: 1;
+    }
+
+    .sidebar-footer {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      color: var(--muted);
+    }
+
+    .sidebar-ig {
+      transition: color 0.2s ease;
+    }
+
+    .sidebar-ig:hover {
+      color: var(--ink);
+    }
+
+    /* Main Column */
+    .main-column {
+      margin-left: var(--sidebar-w);
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Fixed Minimalist Top Bar */
+    .topbar {
+      position: fixed;
+      top: 0;
+      left: var(--sidebar-w);
+      right: 0;
+      height: var(--topbar-h);
+      padding: 0 36px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--line);
+      background-color: var(--bg);
+      z-index: 30;
+      transition: background-color 0.35s var(--ease-viscous), border-color 0.35s var(--ease-viscous);
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .mobile-menu-btn {
+      display: none;
+      color: var(--ink);
+      padding: 6px 0;
+    }
+
+    .mobile-brand {
+      display: none;
+      font-size: 13.5px;
+      font-weight: 500;
+      letter-spacing: -0.025em;
+    }
+
+    .view-label {
+      font-size: 12.5px;
+      font-weight: 400;
+      letter-spacing: -0.015em;
+      color: var(--muted);
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .telemetry-clock {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--muted);
+    }
+
+    .nucleus-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background-color: var(--accent);
+      display: inline-block;
+      animation: nucleusBreathe 4.2s ease-in-out infinite;
+    }
+
+    @keyframes nucleusBreathe {
+      0%, 100% {
+        opacity: 0.45;
+        transform: scale(0.92);
+      }
+      50% {
+        opacity: 1;
+        transform: scale(1.18);
+      }
+    }
+
+    .toggle-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--faint);
+    }
+
+    .toggle-btn {
+      color: var(--muted);
+      transition: color 0.2s ease;
+      padding: 2px 1px;
+    }
+
+    .toggle-btn:hover,
+    .toggle-btn.active {
+      color: var(--ink);
+    }
+
+    .toggle-btn.active {
+      font-weight: 500;
+    }
+
+    /* Main Content Canvas */
+    .canvas {
+      padding: calc(var(--topbar-h) + 56px) 36px 120px;
+      width: 100%;
+      min-height: 100vh;
+    }
+
+    /* ==========================================================================
+       5. VIEW 1: WORKS (BORDERLESS EXHIBITION CHECKLIST + FOCUS-ON-HOVER)
+       ========================================================================== */
+    .works-list {
+      width: 100%;
+      max-width: 820px;
+    }
+
+    .work-row {
+      width: 100%;
+      text-align: left;
+      display: grid;
+      grid-template-columns: minmax(150px, 200px) 1fr 48px;
+      gap: 24px;
+      align-items: baseline;
+      padding: 18px 0;
+      border: none;
+      background: transparent;
+      transition: opacity 0.38s var(--ease-viscous);
+      cursor: pointer;
+    }
+
+    .works-list:hover .work-row:not(:hover) {
+      opacity: 0.22;
+    }
+
+    .work-row-title {
+      font-family: var(--font-sans);
+      font-size: 15.5px;
+      font-weight: 400;
+      letter-spacing: -0.025em;
+      color: var(--ink);
+    }
+
+    .work-row-medium {
+      font-size: 12.5px;
+      font-weight: 300;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .work-row-year {
+      text-align: right;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    /* Floating Viscous Hover Preview */
+    .hover-preview {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: auto;
+      height: auto;
+      max-width: 280px;
+      max-height: 280px;
+      pointer-events: none;
+      z-index: 35;
+      opacity: 0;
+      transform: translate3d(-9999px, -9999px, 0) scale(0.96);
+      transition: opacity 0.32s var(--ease-viscous);
+      background-color: var(--surface);
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow-float);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .hover-preview.visible {
+      opacity: 1;
+    }
+
+    .hover-preview img {
+      width: auto;
+      height: auto;
+      max-width: 280px;
+      max-height: 280px;
+      display: block;
+      object-fit: contain;
+    }
+
+    .hover-preview canvas {
+      width: 220px;
+      height: 275px;
+      display: block;
+      object-fit: cover;
+    }
+
+    /* ==========================================================================
+       6. VIEW 2: PLATES (ASYMMETRIC EDITORIAL CONTACT SHEET)
+       ========================================================================== */
+    .plates-grid {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 48px 28px;
+      max-width: 1120px;
+      align-items: start;
+    }
+
+    .plate-card {
+      grid-column: span 4;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      text-align: left;
+      cursor: pointer;
+      transition: opacity 0.35s var(--ease-viscous);
+    }
+
+    .plate-card.span-6 {
+      grid-column: span 6;
+    }
+
+    .plate-card.span-5 {
+      grid-column: span 5;
+    }
+
+    .plate-card.span-7 {
+      grid-column: span 7;
+    }
+
+    .plate-card.offset-1 {
+      margin-top: 36px;
+    }
+
+    .plate-frame {
+      width: 100%;
+      aspect-ratio: 4 / 5;
+      background-color: var(--surface);
+      border: 1px solid var(--line);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .plate-card.landscape .plate-frame {
+      aspect-ratio: 4 / 3;
+    }
+
+    .plate-frame canvas,
+    .plate-frame img {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: cover;
+      transition: transform 0.65s var(--ease-viscous);
+    }
+
+    .plate-card:hover .plate-frame canvas,
+    .plate-card:hover .plate-frame img {
+      transform: scale(1.025);
+    }
+
+    .plate-caption {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+    }
+
+    .plate-title {
+      font-size: 13px;
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+
+    .plate-year {
+      color: var(--muted);
+    }
+
+    /* ==========================================================================
+       7. VIEW 3: TEXTS (READING ROOM)
+       ========================================================================== */
+    .texts-column {
+      max-width: 660px;
+      display: flex;
+      flex-direction: column;
+      gap: 56px;
+    }
+
+    .texts-toc {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-bottom: 28px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .texts-toc-label {
+      color: var(--faint);
+      text-transform: uppercase;
+      font-size: 9.5px;
+      letter-spacing: 0.08em;
+      margin-bottom: 2px;
+    }
+
+    .texts-toc-btn {
+      width: fit-content;
+      text-align: left;
+      font-size: 13px;
+      font-weight: 400;
+      letter-spacing: -0.015em;
+      color: var(--muted);
+      padding: 2px 0;
+      transition: color 0.2s ease;
+    }
+
+    .texts-toc-btn:hover {
+      color: var(--ink);
+    }
+
+    .text-entry {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      padding-bottom: 56px;
+      border-bottom: 1px solid var(--line);
+      scroll-margin-top: calc(var(--topbar-h) + 32px);
+    }
+
+    .text-entry:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .text-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 16px;
+    }
+
+    .text-title {
+      font-size: 17px;
+      font-weight: 500;
+      letter-spacing: -0.025em;
+      margin: 0;
+      color: var(--ink);
+    }
+
+    .text-date {
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+
+    .text-epigraph {
+      margin: 0 0 8px;
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 17.5px;
+      line-height: 1.55;
+      color: var(--ink);
+    }
+
+    .text-poem {
+      margin: 0;
+      font-family: var(--font-sans);
+      font-size: 14.5px;
+      font-weight: 300;
+      line-height: 1.85;
+      color: var(--ink);
+      white-space: pre-wrap;
+      tab-size: 4;
+      -moz-tab-size: 4;
+    }
+
+    .text-paragraphs {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .text-body {
+      margin: 0;
+      font-size: 14.5px;
+      font-weight: 300;
+      line-height: 1.78;
+      color: var(--ink);
+    }
+
+    .text-body.break-before {
+      margin-top: 18px;
+    }
+
+    .text-body.italic {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-weight: 400;
+      font-size: 16.5px;
+      line-height: 1.72;
+      letter-spacing: -0.005em;
+    }
+
+    /* ==========================================================================
+       8. VIEW 4: INFO / CV (TWO-COLUMN LAYOUT)
+       ========================================================================== */
+    .info-grid {
+      display: grid;
+      grid-template-columns: minmax(260px, 380px) minmax(280px, 520px);
+      gap: 64px 72px;
+      max-width: 980px;
+      align-items: start;
+    }
+
+    .info-block {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .info-heading {
+      margin: 0;
+      color: var(--faint);
+      text-transform: uppercase;
+      font-size: 10px;
+      letter-spacing: 0.08em;
+    }
+
+    .info-statement {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 300;
+      line-height: 1.72;
+      color: var(--ink);
+    }
+
+    .cv-section {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-bottom: 36px;
+    }
+
+    .cv-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .cv-item {
+      display: grid;
+      grid-template-columns: 84px 1fr;
+      gap: 16px;
+      align-items: baseline;
+      font-size: 13px;
+      font-weight: 300;
+      line-height: 1.5;
+    }
+
+    .cv-year {
+      color: var(--muted);
+    }
+
+    .cv-desc strong {
+      font-weight: 500;
+      color: var(--ink);
+    }
+
+    .contact-links {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .contact-link {
+      font-size: 13.5px;
+      color: var(--ink);
+      width: fit-content;
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 2px;
+      transition: border-color 0.2s ease;
+    }
+
+    .contact-link:hover {
+      border-color: var(--ink);
+    }
+
+    /* ==========================================================================
+       9. MONOGRAPH ARTWORK WINDOW (DOSSIER OVERLAY)
+       ========================================================================== */
+    .dossier-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background-color: var(--backdrop);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.34s var(--ease-viscous);
+    }
+
+    .dossier-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .dossier-window {
+      width: 94vw;
+      height: 92vh;
+      max-width: 1380px;
+      background-color: var(--bg);
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow-dossier);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transform: translateY(14px) scale(0.99);
+      transition: transform 0.38s var(--ease-viscous);
+    }
+
+    .dossier-backdrop.open .dossier-window {
+      transform: translateY(0) scale(1);
+    }
+
+    .dossier-topbar {
+      height: 48px;
+      flex-shrink: 0;
+      padding: 0 24px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .dossier-nav {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .dossier-btn {
+      color: var(--muted);
+      transition: color 0.2s ease;
+      padding: 4px 0;
+    }
+
+    .dossier-btn:hover {
+      color: var(--ink);
+    }
+
+    .dossier-body {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      overflow: hidden;
+    }
+
+    .dossier-meta {
+      padding: 32px 28px 40px;
+      border-right: 1px solid var(--line);
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .dossier-title-block {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .dossier-title {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 500;
+      letter-spacing: -0.03em;
+      line-height: 1.25;
+    }
+
+    .dossier-year {
+      color: var(--muted);
+    }
+
+    .dossier-specs {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 16px 0;
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      font-size: 12.5px;
+      font-weight: 300;
+      color: var(--muted);
+    }
+
+    .dossier-spec-row {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .dossier-spec-label {
+      color: var(--faint);
+      font-size: 9.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .dossier-spec-val {
+      color: var(--ink);
+    }
+
+    .dossier-text {
+      margin: 0;
+      font-size: 13.5px;
+      font-weight: 300;
+      line-height: 1.68;
+      color: var(--muted);
+    }
+
+    .dossier-views-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .dossier-view-jump {
+      text-align: left;
+      font-size: 12px;
+      color: var(--muted);
+      padding: 3px 0;
+      transition: color 0.2s ease;
+    }
+
+    .dossier-view-jump:hover {
+      color: var(--ink);
+    }
+
+    .dossier-gallery {
+      padding: 32px 36px 64px;
+      overflow-y: auto;
+      scroll-behavior: smooth;
+      display: flex;
+      flex-direction: column;
+      gap: 44px;
+    }
+
+    .dossier-plate {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .dossier-plate-btn {
+      width: 100%;
+      display: block;
+      background-color: var(--surface);
+      border: 1px solid var(--line);
+      overflow: hidden;
+      cursor: zoom-in;
+      aspect-ratio: 16 / 10;
+    }
+
+    .dossier-plate-btn.portrait {
+      aspect-ratio: 4 / 5;
+      max-width: 620px;
+    }
+
+    .dossier-plate-btn canvas,
+    .dossier-plate-btn img {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: cover;
+    }
+
+    .dossier-plate-btn.full-frame {
+      aspect-ratio: auto;
+      width: auto;
+      max-width: 100%;
+      height: auto;
+      background-color: transparent;
+      border: none;
+      overflow: visible;
+    }
+
+    .dossier-plate-btn.full-frame img {
+      width: auto;
+      height: auto;
+      max-width: 100%;
+      max-height: 62vh;
+      display: block;
+      object-fit: contain;
+      border: 1px solid var(--line);
+      background-color: var(--surface);
+    }
+
+    .dossier-plate-caption {
+      font-size: 12px;
+      font-weight: 300;
+      color: var(--muted);
+    }
+
+    .dossier-video-block {
+      border: 1px solid var(--line);
+      background-color: var(--surface);
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .dossier-video-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: var(--faint);
+      text-transform: uppercase;
+    }
+
+    .dossier-video-desc {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 300;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    .dossier-video-frame {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background-color: #000000;
+      border: 1px solid var(--line);
+      margin-top: 6px;
+      overflow: hidden;
+    }
+
+    .dossier-video-frame iframe,
+    .dossier-video-frame video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      object-fit: contain;
+    }
+
+    .dossier-video-link {
+      color: var(--muted);
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 1px;
+      transition: color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .dossier-video-link:hover {
+      color: var(--ink);
+      border-color: var(--ink);
+    }
+
+    .dossier-video-local {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      background-color: #111111;
+      color: #F2F2F2;
+      text-align: center;
+      padding: 20px;
+      overflow: hidden;
+    }
+
+    .dossier-video-local img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.45;
+      transition: opacity 0.3s ease, transform 0.5s var(--ease-viscous);
+    }
+
+    .dossier-video-local:hover img {
+      opacity: 0.6;
+      transform: scale(1.02);
+    }
+
+    .dossier-video-local-badge {
+      position: relative;
+      z-index: 1;
+      padding: 10px 18px;
+      border: 1px solid rgba(255, 255, 255, 0.55);
+      background: rgba(12, 12, 12, 0.72);
+      backdrop-filter: blur(6px);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .dossier-video-local-note {
+      position: relative;
+      z-index: 1;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: rgba(242, 242, 242, 0.78);
+      max-width: 420px;
+      line-height: 1.45;
+    }
+
+    /* ==========================================================================
+       10. NESTED FULLSCREEN LIGHTBOX
+       ========================================================================== */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background-color: var(--lightbox-bg);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 20px 28px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+
+    .lightbox.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .lightbox-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .lightbox-stage {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      padding: 20px 56px;
+    }
+
+    .lightbox-media-wrap {
+      max-width: 100%;
+      max-height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--line);
+      background-color: var(--surface);
+      overflow: hidden;
+    }
+
+    .lightbox-media-wrap canvas,
+    .lightbox-media-wrap img {
+      max-width: 82vw;
+      max-height: 76vh;
+      width: auto;
+      height: auto;
+      display: block;
+      object-fit: contain;
+    }
+
+    .lightbox-arrow {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      padding: 14px 10px;
+      color: var(--muted);
+      transition: color 0.2s ease;
+    }
+
+    .lightbox-arrow:hover {
+      color: var(--ink);
+    }
+
+    .lightbox-arrow.prev { left: 0; }
+    .lightbox-arrow.next { right: 0; }
+
+    .lightbox-caption {
+      text-align: center;
+      font-size: 12.5px;
+      font-weight: 300;
+      color: var(--muted);
+      min-height: 20px;
+    }
+
+    /* Mobile Drawer Backdrop */
+    .mobile-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.28);
+      z-index: 38;
+    }
+
+    .mobile-backdrop.open {
+      display: block;
+    }
+
+    /* ==========================================================================
+       11. RESPONSIVE ADAPTATIONS
+       ========================================================================== */
+    @media (max-width: 960px) {
+      .info-grid {
+        grid-template-columns: 1fr;
+        gap: 44px;
+      }
+
+      .dossier-body {
+        grid-template-columns: 1fr;
+        overflow-y: auto;
+      }
+
+      .dossier-meta {
+        border-right: none;
+        border-bottom: 1px solid var(--line);
+        overflow-y: visible;
+      }
+
+      .dossier-gallery {
+        overflow-y: visible;
+        padding: 24px 20px 48px;
+      }
+
+      .plate-card,
+      .plate-card.span-6,
+      .plate-card.span-5,
+      .plate-card.span-7 {
+        grid-column: span 6;
+      }
+
+      .plate-card.offset-1 {
+        margin-top: 0;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .sidebar {
+        background-color: var(--bg);
+        border-right: 1px solid var(--line);
+        transform: translateX(-100%);
+      }
+
+      .sidebar.open {
+        transform: translateX(0);
+      }
+
+      .main-column {
+        margin-left: 0;
+      }
+
+      .topbar {
+        left: 0;
+        padding: 0 18px;
+      }
+
+      .mobile-menu-btn,
+      .mobile-brand {
+        display: inline-block;
+      }
+
+      .view-label,
+      .telemetry-clock {
+        display: none;
+      }
+
+      .canvas {
+        padding: calc(var(--topbar-h) + 28px) 18px 80px;
+      }
+
+      .work-row {
+        grid-template-columns: 1fr 48px;
+        gap: 10px;
+        padding: 16px 0;
+      }
+
+      .works-list:hover .work-row:not(:hover) {
+        opacity: 1;
+      }
+
+      .work-row-medium {
+        display: none;
+      }
+
+      .hover-preview {
+        display: none !important;
+      }
+
+      .plate-card,
+      .plate-card.span-6,
+      .plate-card.span-5,
+      .plate-card.span-7 {
+        grid-column: span 12;
+      }
+
+      .dossier-window {
+        width: 100vw;
+        height: 100vh;
+        border: none;
+      }
+
+      .lightbox-stage {
+        padding: 12px 24px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Ultra-faint drifting organic cellular contour background -->
+  <canvas id="membraneCanvas" aria-hidden="true"></canvas>
+
+  <!-- Mobile sidebar backdrop -->
+  <div class="mobile-backdrop" id="mobileBackdrop"></div>
+
+  <div class="shell">
+    <!-- Fixed Left Sidebar -->
+    <aside class="sidebar" id="sidebar" aria-label="Primary Navigation">
+      <div class="sidebar-top">
+        <a href="#works" class="brand" id="brandLink">Tuna Suzgun</a>
+
+        <nav aria-label="Sections">
+          <ul class="nav-list" id="mainNav">
+            <li><a href="#works" class="nav-link" data-view="works" data-en="Works" data-fr="Œuvres">Works</a></li>
+            <li><a href="#plates" class="nav-link" data-view="plates" data-en="Plates" data-fr="Planches">Plates</a></li>
+            <li><a href="#texts" class="nav-link" data-view="texts" data-en="Texts" data-fr="Textes">Texts</a></li>
+            <li><a href="#info" class="nav-link" data-view="info" data-en="Info / CV" data-fr="Info / CV">Info / CV</a></li>
+          </ul>
+        </nav>
+
+        <div class="sidebar-works-wrap">
+          <span class="sidebar-section-label mono" data-en="Archive" data-fr="Archive">Archive</span>
+          <ul class="sidebar-work-list" id="sidebarWorkList"></ul>
+        </div>
+      </div>
+
+      <div class="sidebar-footer">
+        <span class="mono">Marseille, FR</span>
+        <a href="https://instagram.com/tuna_suzgun" target="_blank" rel="noopener noreferrer" class="sidebar-ig mono">@tuna_suzgun</a>
+      </div>
+    </aside>
+
+    <!-- Main Column -->
+    <div class="main-column">
+      <!-- Fixed Minimalist Top Bar -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" class="mobile-menu-btn mono" id="mobileMenuBtn" aria-expanded="false">MENU</button>
+          <a href="#works" class="mobile-brand">Tuna Suzgun</a>
+          <span class="view-label" id="viewLabel">Works</span>
+        </div>
+
+        <div class="topbar-right">
+          <span class="telemetry-clock mono" aria-label="Marseille local time">
+            <span class="nucleus-dot" aria-hidden="true"></span>
+            <span id="cetClock">Marseille --:--:-- CET</span>
+          </span>
+
+          <div class="toggle-group mono" role="group" aria-label="Language">
+            <button type="button" class="toggle-btn active" data-lang="en">EN</button>
+            <span>/</span>
+            <button type="button" class="toggle-btn" data-lang="fr">FR</button>
+          </div>
+
+          <div class="toggle-group mono" role="group" aria-label="Theme">
+            <button type="button" class="toggle-btn active" data-theme-set="white">WHITE</button>
+            <span>/</span>
+            <button type="button" class="toggle-btn" data-theme-set="dark">DARK</button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Active View Container -->
+      <main class="canvas" id="appView" tabindex="-1"></main>
+    </div>
+  </div>
+
+  <!-- Floating Viscous Hover Preview (Desktop Works Index) -->
+  <div class="hover-preview" id="hoverPreview" aria-hidden="true">
+    <canvas id="hoverCanvas" width="480" height="600"></canvas>
+  </div>
+
+  <!-- Monograph Artwork Window (Dossier Overlay) -->
+  <div class="dossier-backdrop" id="dossierBackdrop" role="dialog" aria-modal="true" aria-labelledby="dossierTitle">
+    <div class="dossier-window" id="dossierWindow">
+      <div class="dossier-topbar">
+        <div class="dossier-nav mono">
+          <button type="button" class="dossier-btn" id="dossierPrev">← Prev</button>
+          <button type="button" class="dossier-btn" id="dossierNext">Next →</button>
+        </div>
+        <button type="button" class="dossier-btn mono" id="dossierClose">Close / ESC</button>
+      </div>
+      <div class="dossier-body">
+        <aside class="dossier-meta" id="dossierMeta"></aside>
+        <section class="dossier-gallery" id="dossierGallery" aria-label="Documentation Plates"></section>
+      </div>
+    </div>
+  </div>
+
+  <!-- Nested Fullscreen Lightbox -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Image Lightbox">
+    <div class="lightbox-top mono">
+      <span id="lightboxTitle"></span>
+      <button type="button" class="dossier-btn" id="lightboxClose">Close / ESC</button>
+    </div>
+    <div class="lightbox-stage">
+      <button type="button" class="lightbox-arrow prev mono" id="lightboxPrev" aria-label="Previous plate">←</button>
+      <div class="lightbox-media-wrap" id="lightboxMediaWrap"></div>
+      <button type="button" class="lightbox-arrow next mono" id="lightboxNext" aria-label="Next plate">→</button>
+    </div>
+    <div class="lightbox-caption" id="lightboxCaption"></div>
+  </div>
+
+  <script>
+    /* ==========================================================================
+       1. PORTFOLIO DATA (EDIT HERE TO ADD IMAGES OR NEW WORKS)
+       Drop your JPG/WebP files into an `images/` folder and paste their paths
+       into any `src: ""` field below. Empty `src` renders procedural specimen plates.
+       ========================================================================== */
+    const WORKS = [
+      {
+        id: "ex-vivo",
+        title: "ex vivo",
+        year: "2026",
+        medium: {
+          en: "Real-time 3D webcam facial-tracking avatar, Godot Engine, Python (MediaPipe/OpenCV)",
+          fr: "Avatar 3D temps réel à suivi facial par webcam, Godot Engine, Python (MediaPipe/OpenCV)"
+        },
+        dimensions: {
+          en: "Interactive real-time software, variable projection or monitor",
+          fr: "Logiciel interactif temps réel, projection ou moniteur, dimensions variables"
+        },
+        exhibition: {
+          en: "Studio research & interactive installation",
+          fr: "Recherche d'atelier & installation interactive"
+        },
+        statement: {
+          en: "ex vivo translates live micro-expressions captured through a standard webcam into a translucent, non-human cellular host. Built between Python (MediaPipe/OpenCV) and Godot Engine, the work examines how biological presence persists when stripped from the body and re-cultured inside a real-time digital membrane.",
+          fr: "ex vivo traduit les micro-expressions captées en direct par une webcam en un hôte cellulaire translucide et non-humain. Développée entre Python (MediaPipe/OpenCV) et Godot Engine, l'œuvre interroge la persistance de la présence biologique lorsqu'elle est extraite du corps et remise en culture dans une membrane numérique temps réel."
+        },
+        vimeoId: "",
+        videoSrc: "",
+        youtubeId: "2mW1QwZMly8",
+        videoNote: {
+          en: "Real-time capture documentation, 60 fps webcam landmark stream driving procedural mesh deformation in Godot Engine.",
+          fr: "Documentation de capture temps réel, flux de repères faciaux à 60 ips pilotant la déformation procédurale du maillage sous Godot Engine."
+        },
+        layout: { span: "span-6", landscape: true },
+        plates: [
+          { src: "images/ex-vivo-01.jpg", variant: 0, portrait: false, label: { en: "Live tracking interface", fr: "Interface de suivi en direct" }, caption: { en: "ex vivo, real-time facial landmark stream, 2026.", fr: "ex vivo, flux de repères faciaux temps réel, 2026." } }
+          // Add more plates here later, e.g.:
+          // ,{ src: "images/ex-vivo-02.jpg", variant: 1, portrait: false, label: { en: "Membrane deformation", fr: "Déformation membranaire" }, caption: { en: "Procedural mesh response during micro-expression shift.", fr: "Réponse procédurale du maillage lors d'une micro-expression." } }
+        ]
+      },
+      {
+        id: "in-silico",
+        title: "in-silico",
+        year: "2026",
+        medium: {
+          en: "Real-time 3D interactive environment & controller, Godot Engine, Blender, Nomad Sculpt",
+          fr: "Environnement 3D interactif temps réel & contrôleur, Godot Engine, Blender, Nomad Sculpt"
+        },
+        dimensions: {
+          en: "Real-time 3D simulation, custom controller interface",
+          fr: "Simulation 3D temps réel, interface contrôleur"
+        },
+        exhibition: {
+          en: "CHRONIQUES, Biennale des Imaginaires Numériques, Aix-en-Provence; Hack the Game, 17th Biennale des Écoles d'Art en Méditerranée, Tétouan",
+          fr: "CHRONIQUES, Biennale des Imaginaires Numériques, Aix-en-Provence ; Hack the Game, 17e Biennale des Écoles d'Art en Méditerranée, Tétouan"
+        },
+        statement: {
+          en: "Constructed as a quiet, navigable specimen landscape, in-silico merges organic topologies sculpted in Nomad Sculpt and Blender with real-time spatial acoustics in Godot Engine. Viewers move through a simulated tissue terrain where navigation feels closer to microscopy than to conventional game space.",
+          fr: "Conçu comme un paysage-spécimen navigable, in-silico associe des topologies organiques sculptées sous Nomad Sculpt et Blender à une spatialisation temps réel sous Godot Engine. Le regardeur traverse un terrain tissulaire simulé où la navigation s'apparente davantage à la microscopie qu'à l'espace vidéoludique."
+        },
+        // Video options: use vimeoId (e.g. "123456789"), videoSrc (e.g. "videos/in-silico.mp4"), or youtubeId
+        vimeoId: "",
+        videoSrc: "",
+        youtubeId: "jqVK7pNY09Y",
+        videoNote: {
+          en: "Interactive walkthrough recording, real-time navigation with controller.",
+          fr: "Enregistrement de parcours interactif, navigation temps réel à la manette."
+        },
+        layout: { span: "span-6", landscape: true, offset: true },
+        plates: [
+          { src: "images/in-silico-01.jpg", variant: 0, portrait: false, label: { en: "Simulated tissue terrain", fr: "Terrain tissulaire simulé" }, caption: { en: "in-silico, real-time environment view, 2026.", fr: "in-silico, vue de l'environnement temps réel, 2026." } },
+          { src: "images/in-silico-02.jpg", variant: 1, portrait: true, fullFrame: true, label: { en: "Exhibition view, Aix-en-Provence", fr: "Vue d'exposition, Aix-en-Provence" }, caption: { en: "Installed at CHRONIQUES, Biennale des Imaginaires Numériques, Aix-en-Provence, 2026.", fr: "Installé à CHRONIQUES, Biennale des Imaginaires Numériques, Aix-en-Provence, 2026." } }
+          // Add more plates here later, e.g.:
+          // ,{ src: "images/in-silico-03.jpg", variant: 2, portrait: false, label: { en: "Sculpted topology detail", fr: "Détail de topologie sculptée" }, caption: { en: "Nomad Sculpt and Blender mesh preparation.", fr: "Préparation de maillage sous Nomad Sculpt et Blender." } }
+        ]
+      },
+      {
+        id: "frankenstein",
+        title: "Frankenstein",
+        year: "2026",
+        medium: {
+          en: "Expanding polyurethane foam, metal wire, pigment",
+          fr: "Mousse polyuréthane expansive, fil métallique, pigment"
+        },
+        dimensions: {
+          en: "Variable sculptural dimensions",
+          fr: "Dimensions sculpturales variables"
+        },
+        exhibition: {
+          en: "Sculptural study, Marseille",
+          fr: "Étude sculpturale, Marseille"
+        },
+        statement: {
+          en: "Frankenstein stages a tension between industrial containment and uncontrolled cellular expansion. Polyurethane foam is injected around a rigid armature of twisted metal wire, hardening mid-eruption into pigmented, bulbous sutures that hover between surgical graft and mineral growth.",
+          fr: "Frankenstein met en scène une tension entre contention industrielle et expansion cellulaire incontrôlée. La mousse polyuréthane est injectée autour d'une armature rigide en fil métallique, se figeant en pleine éruption en sutures pigmentées entre greffe chirurgicale et concrétion minérale."
+        },
+        layout: { span: "span-6", landscape: true },
+        plates: [
+          { src: "images/frenkenstein-01.jpg", variant: 0, portrait: false, label: { en: "Full sculptural view", fr: "Vue d'ensemble" }, caption: { en: "Frankenstein, polyurethane foam, metal wire, pigment, 2026.", fr: "Frankenstein, mousse polyuréthane, fil métallique, pigment, 2026." } },
+          { src: "images/frankenstein-02.jpg", variant: 1, portrait: false, label: { en: "Surface & armature detail", fr: "Détail de surface et d'armature" }, caption: { en: "Detail of cured expanding foam, wire tension, and pigment.", fr: "Détail de la mousse expansive, tension du fil métallique et pigment." } }
+          // Add more plates here later, e.g.:
+          // ,{ src: "images/frankenstein-03.jpg", variant: 2, portrait: false, label: { en: "Pigmented surface study", fr: "Étude de surface pigmentée" }, caption: { en: "Close-up of porous cellular skin.", fr: "Gros plan sur l'épiderme cellulaire poreux." } }
+        ]
+      },
+      {
+        id: "hypha",
+        title: "HYPHA",
+        year: "2026",
+        medium: {
+          en: "Wall installation, translucent silicone, nails",
+          fr: "Installation murale, silicone translucide, clous"
+        },
+        dimensions: {
+          en: "Site-specific wall installation, variable dimensions",
+          fr: "Installation murale in situ, dimensions variables"
+        },
+        exhibition: {
+          en: "Wall installation",
+          fr: "Installation murale"
+        },
+        statement: {
+          en: "Named after the branching filaments of a mycelium network, HYPHA suspends cast translucent silicone strands directly from raw steel nails driven into the gallery wall. The material sags subtly under gravity, turning a clinical architectural surface into a quiet, permeable host.",
+          fr: "Nommée d'après les filaments ramifiés du mycélium, HYPHA suspend des brins de silicone translucide directement à des clous d'acier brut plantés dans le mur. Le matériau s'affaisse légèrement sous l'effet de la gravité, transformant la paroi clinique en hôte perméable."
+        },
+        layout: { span: "span-6", landscape: false, offset: true },
+        plates: [
+          { src: "images/hypha-01.jpg", variant: 0, portrait: true, fullFrame: true, label: { en: "Wall installation view", fr: "Vue d'installation murale" }, caption: { en: "HYPHA, translucent silicone and nails on wall, 2026.", fr: "HYPHA, silicone translucide et clous sur mur, 2026." } },
+          { src: "images/hypha-02.jpg", variant: 1, portrait: false, label: { en: "Suspension & material detail", fr: "Détail de suspension et matière" }, caption: { en: "Translucent silicone filaments anchored with steel nails.", fr: "Filaments de silicone translucide ancrés par des clous d'acier." } }
+          // Add more plates here later, e.g.:
+          // ,{ src: "images/hypha-03.jpg", variant: 2, portrait: false, label: { en: "Light refraction study", fr: "Étude de réfraction lumineuse" }, caption: { en: "Lateral lighting across cast silicone membrane.", fr: "Éclairage rasant sur la membrane de silicone." } }
+        ]
+      },
+      {
+        id: "osmosis",
+        title: "OSMOSIS",
+        year: "2026",
+        medium: {
+          en: "Oxidized steel, burlap, cement, latex",
+          fr: "Acier oxydé, toile de jute, ciment, latex"
+        },
+        dimensions: {
+          en: "Sculptural installation, variable dimensions",
+          fr: "Installation sculpturale, dimensions variables"
+        },
+        exhibition: {
+          en: "Material installation",
+          fr: "Installation matérielle"
+        },
+        statement: {
+          en: "OSMOSIS pairs heavy, inert construction substrates, including cement, burlap, and oxidized steel, with thin, skin-like layers of poured latex. Rust bleeds slowly into the fibrous weave and translucent rubber, producing a chemical migration across boundaries that echoes biological osmosis.",
+          fr: "OSMOSIS associe des matériaux de construction lourds et inertes, tels que le ciment, la toile de jute et l'acier oxydé, à de fines strates de latex coulé. La rouille migre lentement dans la trame fibreuse et le caoutchouc translucide, rejouant à l'échelle matérielle le principe de l'osmose biologique."
+        },
+        layout: { span: "span-6", landscape: false },
+        plates: [
+          { src: "images/osmosis-01.jpg", variant: 0, portrait: true, fullFrame: true, label: { en: "Installation view", fr: "Vue d'installation" }, caption: { en: "OSMOSIS, oxidized steel, burlap, cement, latex, 2026.", fr: "OSMOSIS, acier oxydé, toile de jute, ciment, latex, 2026." } },
+          { src: "images/osmosis-02.jpg", variant: 1, portrait: false, label: { en: "Oxidation & membrane detail", fr: "Détail d'oxydation et membrane" }, caption: { en: "Iron oxide staining across burlap, cement, and latex layers.", fr: "Migration d'oxyde de fer entre toile de jute, ciment et latex." } }
+          // Add more plates here later, e.g.:
+          // ,{ src: "images/osmosis-03.jpg", variant: 2, portrait: false, label: { en: "Burlap and cement junction", fr: "Jonction jute et ciment" }, caption: { en: "Surface strata between mineral and elastic layers.", fr: "Strates de surface entre couches minérales et élastiques." } }
+        ]
+      },
+      {
+        id: "multiple-ergonomy",
+        title: "Multiple-Ergonomy",
+        year: "2025",
+        medium: {
+          en: "Sculpture & performance documentation video",
+          fr: "Sculpture & vidéo de documentation de performance"
+        },
+        dimensions: {
+          en: "Sculptural apparatus & single-channel video",
+          fr: "Dispositif sculptural & vidéo monocanal"
+        },
+        exhibition: {
+          en: "Performance & sculptural documentation",
+          fr: "Performance & documentation sculpturale"
+        },
+        statement: {
+          en: "Multiple-Ergonomy investigates the friction between standardized industrial ergonomics and the mutable, non-normative body. Through a series of sculptural prostheses and performed postures, the work tests how bodies adapt, fold, and negotiate support.",
+          fr: "Multiple-Ergonomy explore la friction entre l'ergonomie industrielle standardisée et le corps mutable, non normatif. À travers un ensemble de prothèses sculpturales et de postures performées, la pièce observe comment les corps s'adaptent, se plient et négocient leur appui."
+        },
+        vimeoId: "",
+        videoSrc: "",
+        youtubeId: "s6X4blV9dVo",
+        videoNote: {
+          en: "Performance documentation video, single-channel recording of sculptural apparatus activation.",
+          fr: "Vidéo de documentation de performance, enregistrement monocanal de l'activation du dispositif sculptural."
+        },
+        layout: { span: "span-6", landscape: false, offset: true },
+        plates: [
+          { src: "images/multiple-ergonomy-01.jpg", variant: 0, portrait: true, fullFrame: true, label: { en: "Installation view", fr: "Vue d'installation" }, caption: { en: "Multiple-Ergonomy, sculptural apparatus and video installation, 2025.", fr: "Multiple-Ergonomy, dispositif sculptural et installation vidéo, 2025." } },
+          { src: "images/multiple-ergonomy-02.jpg", variant: 1, portrait: false, label: { en: "Performance video display", fr: "Affichage vidéo de performance" }, caption: { en: "Single-channel performance documentation on monitor.", fr: "Documentation vidéo monocanal de la performance sur moniteur." } }
+          // Add more plates here later, e.g.:
+          // ,{ src: "images/multiple-ergonomy-03.jpg", variant: 2, portrait: true, label: { en: "Postural sequence", fr: "Séquence posturale" }, caption: { en: "Documentation of body-object weight transfer.", fr: "Documentation du transfert de poids corps-objet." } }
+        ]
+      },
+      {
+        id: "chair-jesus",
+        title: "Chair Jesus",
+        year: "2025",
+        medium: {
+          en: "Mixed media biomorphic sculpture",
+          fr: "Sculpture biomorphique en techniques mixtes"
+        },
+        dimensions: {
+          en: "Mixed media sculpture, variable dimensions",
+          fr: "Sculpture techniques mixtes, dimensions variables"
+        },
+        exhibition: {
+          en: "Vivre Avec, Ateliers Jeanne Barret, Marseille",
+          fr: "Vivre Avec, Ateliers Jeanne Barret, Marseille"
+        },
+        statement: {
+          en: "Exhibited during Vivre Avec at Ateliers Jeanne Barret in Marseille, Chair Jesus fuses domestic furniture geometry with fragile, biomorphic anatomy. The piece sits in an ambiguous register between relic, support structure, and resting organism.",
+          fr: "Exposée lors de Vivre Avec aux Ateliers Jeanne Barret à Marseille, Chair Jesus fusionne la géométrie du mobilier domestique avec une anatomie biomorphique fragile. La pièce occupe un registre ambigu entre relique, structure de soutien et organisme au repos."
+        },
+        layout: { span: "span-5", landscape: false },
+        plates: [
+          { src: "images/chair-jesus-01.jpg", variant: 0, portrait: true, fullFrame: true, label: { en: "Exhibition view, Marseille", fr: "Vue d'exposition, Marseille" }, caption: { en: "Chair Jesus, installed at Vivre Avec, Ateliers Jeanne Barret, 2025.", fr: "Chair Jesus, installée à Vivre Avec, Ateliers Jeanne Barret, 2025." } },
+          { src: "images/chair-jesus-02.jpg", variant: 1, portrait: false, label: { en: "Biomorphic surface detail", fr: "Détail de surface biomorphique" }, caption: { en: "Mixed media skin and structural joint.", fr: "Épiderme en techniques mixtes et articulation structurelle." } }
+          // Add more plates here later, e.g.:
+          // ,{ src: "images/chair-jesus-03.jpg", variant: 2, portrait: false, label: { en: "Profile study", fr: "Étude de profil" }, caption: { en: "Lateral elevation under gallery lighting.", fr: "Élévation latérale sous éclairage d'exposition." } }
+        ]
+      }
+    ];
+
+    const TEXTS = [
+      {
+            "id": "conjugaison",
+            "title": "Conjugaison",
+            "date": "2026",
+            "lang": "FR / EN",
+            "type": "poem",
+            "epigraph": "If it’s only the tips that are touching, is it still sex?",
+            "poem": "Deux corps tenus à distance,\n\tface à face, de part et d'autre d'un mince écart.\nLa peau,\n\tcette paroi poreuse qui prétend séparer le dedans du dehors,\n\test déjà percée de trous.\nCertains trous sont plus larges que d'autres ;\n\ton nous a appris lesquels se pressent l'un contre l'autre\n\tet lesquels sont faits pour être pénétrés.\nPourtant, un pont se forme entre nous.\nUn pont peut être deux cavités.\nIl peut aussi être deux extrémités.\nMa bouche sur son sexe,\n\tmon sexe contre son sexe,\n\t\tles bouts qui se touchent à peine,\n\t\t\tnos anus qui se rejoignent :\nun fin filament de fluide et de code franchit l'interstice,\njusqu'à nous transférer,\n\tet devenir autre."
+      },
+      {
+            "id": "conjugaison-acte-de-protection",
+            "title": "Conjugaison comme acte de protection",
+            "date": "2026",
+            "lang": "FR",
+            "type": "essay",
+            "paragraphs": [
+                  {
+                        "text": "Les procaryotes ont plusieurs mécanismes distincts de sexe, mais commençons par leur mode d’échange façon « one-night stand ». La conjugaison bactérienne est classiquement décrite comme une pratique sexuelle qui demande un contact de cellule à cellule, où un pont se forme et « de quelques gènes jusqu’à un grand nombre circulent d’une bactérie (la donneuse) vers une autre (la receveuse) ». Un filament étendu (appelé le pilus F) peut transporter de l’ADN dès que les bouts se touchent. Ce transfert n’est jamais symétrique : dans une rencontre donnée, l’ADN va dans un seul sens. Pourtant, donneuse et receveuse ne sont pas des essences figées, ce qui veut dire que les bactéries ne sont pas figées dans un rôle passif ou actif : elles sont versatiles. En recevant le plasmide, la receveuse se convertit en donneuse à son tour, faisant pousser son propre pont pour passer le code plus loin. Ce qui rend cet échange queer est que c’est une intimité non reproductive où ouvrir sa membrane t’expose à l’altération et au risque. La vulnérabilité est risquée, mais elle produit aussi quelque chose : c’est elle qui permet de devenir autre, elle permet de se transformer en un autre. Le barebacking peut placer le corps d’un pédé en effondrement, la conjugaison porte le risque de la zygose létale, où les perforations répétées des donneuses peuvent rompre une receveuse sans protection et la tuer."
+                  },
+                  {
+                        "text": "N’être que donneur ou que receveur n’a jamais sonné juste dans mon corps ; je refuse de rester enfermé d’un seul côté de l’échange. Je me souviens quand il s’est mis à genoux devant moi pour goûter ce que mon corps avait à offrir. Au début, le transfert ne circulait que dans un seul sens, de mon sexe vers sa bouche. Au moment où j’ai joui en lui, les rôles se sont convertis. En gardant mon fluide, déjà mélangé à sa salive, à sa chaleur et à sa propre flore buccale, il est devenu le donneur. Il est remonté vers mon visage et me l’a repassé, de sa bouche à la mienne. Ce que j’ai reçu n’était plus purement à moi : le fluide m’est revenu altéré, le transportant lui aussi à travers le pont, changeant un transfert à sens unique en une boucle recombinante. J’ai avalé ce qu’il a craché dans ma bouche.",
+                        "italic": true
+                  },
+                  {
+                        "text": "Puis il y a eu une autre rencontre, cette fois sans bouches. Il m’a regardé dans les yeux et m’a supplié de le baiser en bareback. Sans capote, il ne reste plus aucun bouclier d’exclusion d’entrée entre les membranes : seulement une exposition directe au fluide, à la friction et à une flore étrangère. Qui est vraiment à risque quand la barrière disparaît ? Suis-je vulnérable moi aussi en entrant en lui sans protection ? Je l’ai regardé prendre le contrôle de la situation en exigeant que je le remplisse, faisant de son ouverture la force qui m’attirait en lui. À mesure que sa cavité m’avale à l’intérieur, le dedans devient le dehors, et la frontière entre nous se replie sur elle-même.",
+                        "italic": true
+                  },
+                  {
+                        "breakBefore": true,
+                        "text": "Lorsque la frontière entre deux corps se replie sur elle-même, on remarque que l’idée qu’un organisme sain serait une forteresse hermétique est fausse. La vision hygiéniste de la morale hétérosexuelle traite le corps comme une propriété privée : un dedans radicalement séparé du dehors pour garder l’organisme « pur », où la survie dépendrait du fait de maintenir toute trace étrangère à l’extérieur. Contrairement à une capote, qui cherche à tenir deux membranes à distance avant même que le contact ait lieu (agissant comme une barrière physique), l’exclusion d’entrée bactérienne est un bouclier produit après que l’intimité s’est déjà produite. Elle ne sépare ni ne mure deux membranes. Lorsqu’une bactérie receveuse absorbe un plasmide conjugatif, ce code étranger ordonne à la cellule d’exprimer des protéines de surface qui la protègent contre d’autres donneuses qui viendraient perforer sa membrane de toutes parts. Rester « pure » peut être fatal. Les bactéries dotées de systèmes immunitaires internes agressifs déchiquettent le plasmide avant de pouvoir construire le bouclier d’exclusion d’entrée qui les aide à survivre. Une cellule « défendue » / « pure » sans protection en surface se fait percer à répétition par les donneuses qui l’entourent jusqu’à ce que sa membrane se rompe dans une zygose létale. Alors que la cellule permissive qui accepte le plasmide survit en se transformant. La transformation et l’ouverture sont la survie, alors que la pureté est une mort à retardement."
+                  },
+                  {
+                        "text": "Le fait de s’ouvrir n’est pas une fragilité, au contraire, les bactéries survivent avec cette ouverture. Le barebacking et les traitements préventifs médicaux comme la PrEP déplacent la barrière physique du condom entre les peaux vers une interaction moléculaire continue à l’intérieur de la chair. La conjugaison révèle que vivre avec les autres nécessite une perméabilité sélective. Il faut laisser entrer suffisamment de l’étranger pour refaire ses frontières sans laisser le contact te détruire. Se faire remplir le cul devient un geste de survie ; une vulnérabilité sélective qui t’aide à te défaire pour redessiner tes frontières. Un corps fermé ne survit que jusqu’au moment où il craque."
+                  },
+                  {
+                        "breakBefore": true,
+                        "text": "Au moment où je le baisais en bareback, je pensais le protéger, le protéger en lui donnant assez de moi.",
+                        "italic": true
+                  },
+                  {
+                        "text": "J’ai joui en lui, comme un acte d’amour et de protection.",
+                        "italic": true
+                  }
+            ]
+      },
+      {
+            "id": "le-myth-de-protection",
+            "title": "Le myth de protection",
+            "date": "2026",
+            "lang": "FR",
+            "type": "essay",
+            "paragraphs": [
+                  {
+                        "text": "Pourtant, l’idée que la protection bactérienne soit seulement une histoire d’amour, c’est des conneries :"
+                  },
+                  {
+                        "text": "Le plasmide F, qui est transféré pendant la conjugaison, ne fait pas partie du chromosome de la bactérie (son propre ADN) ; c’est plutôt un minuscule auto-stoppeur qui vit à l’intérieur de la cellule : il est parasitaire. Le plasmide F pirate la cellule pour utiliser son énergie (pour créer le pont) afin de se copier d’une bactérie à une autre. Alors, est-ce que les bactéries forment ces ponts par volonté ou sont-elles forcées au cruising ?"
+                  },
+                  {
+                        "breakBefore": true,
+                        "text": "Je me souviens d’avoir été en pilote automatique assez souvent, quand il est 4 heures du matin et que la lumière de mon écran me brûle les yeux. À chercher désespérément quelqu’un avec qui me connecter parmi les nombreux profils anonymes sur Grindr. Est-ce que j’étais même horny ? Je ne crois pas... Est-ce que je cherchais peut-être un certain type de validation sexuelle ? Probablement... Mon corps perd le contrôle, quelque chose prend le dessus au moment où je reçois un message, une offrande. À 400 m, il veut juste se faire sucer, il est moche, mais qu’est-ce que ça peut foutre ? J’ai besoin de bite ce soir. Il gèle dehors et je marche très vite, porte numéro 14, troisième étage. J’entre, les lumières sont éteintes, je suce le mec et je pars.",
+                        "italic": true
+                  },
+                  {
+                        "breakBefore": true,
+                        "text": "C’est la même chose pour la propriété « protectrice » de la conjugaison bactérienne. Quand l’une se connecte à une autre et lui donne son ADN à travers leur pont, des protéines protectrices se forment à la surface de la bactérie. C’est une façon de voir ça comme un acte d’amour, mais ça territorialise aussi la cellule receveuse. Cette couche « protectrice » est aussi un mur sélectif, qui empêche les autres d’entrer dans la cellule. C’est un monopole territorial."
+                  },
+                  {
+                        "text": "Le barebacking peut être possessif... Je me rappelle de le baiser en bareback, d’appeler ça un acte d’amour, mais peut-être que j’étais égoïste, passif et territorial. Pendant que je suis allongé sur le lit et qu’il me chevauche, je lui chuchote à l’oreille ; je lui dis que personne n’a le droit de baiser ce cul et qu’il est tout à moi ; ça le rend encore plus horny et il me supplie de finir dedans. Une fois le climax passé, je me demande si ça a jamais été de l’amour."
+                  },
+                  {
+                        "text": "Beaucoup de ces plasmides conjugatifs ont aussi quelque chose qu’on appelle un « module d’addiction ». C’est une partie du code qui produit un poison qui dure longtemps et un antidote qui s’efface vite. Tant que la cellule garde le plasmide, il n’y a aucun problème puisque l’antidote neutralise le poison. Pourtant, si la cellule veut se « libérer » du plasmide et se divise pour le faire, l’antidote disparaît avant le poison, causant la mort de la cellule."
+                  },
+                  {
+                        "text": "Le manque de lui ; je savais que mon obsession pour lui n’avait jamais été quelque chose de sain. Je me suis crashé beaucoup trop vite et maintenant mon corps est en fragments, j’ai besoin de lui pour rester stable. La vulnérabilité et l’ouverture sont peut-être la survie, mais je me sens aussi infecté par lui, je sens des frissons le long de ma colonne vertébrale et mes muscles se contractent sans relâche pendant que mon corps dessine le sien. Je sais que je ne peux pas laisser mon corps exister à travers le sien, mais cette agentivité entre nous ne fait que me pousser vers lui, et plus sa distance est grande, plus je ressens le manque à l’intérieur de mes cavités.",
+                        "italic": true
+                  }
+            ]
+      }
+];
+
+    const CV_DATA = {
+      statement: {
+        en: "Tuna Suzgun is a visual artist based in Marseille working across sculpture, installation, and real-time 3D environments. Coming from a background in life sciences, he draws on concepts from microbiology, including endosymbiosis, membrane permeability, and cellular adaptation. His work brings together raw industrial materials such as oxidized steel, cement, wire, and polyurethane foam with translucent, organic forms and interactive digital systems. He is currently completing a Master of Fine Arts (DNSEP) at École Supérieure d'Art d'Aix-en-Provence (ESAAix).",
+        fr: "Tuna Suzgun est un artiste visuel basé à Marseille dont la pratique articule sculpture, installation et environnements 3D en temps réel. Issu d'une formation en sciences du vivant, il s'appuie sur des processus issus de la microbiologie, tels que l'endosymbiose, la perméabilité membranaire et l'adaptation cellulaire. Son travail confronte des matériaux industriels bruts (acier oxydé, ciment, fil métallique, mousse polyuréthane) à des formes translucides, organiques et à des dispositifs numériques interactifs. Il prépare actuellement son DNSEP à l'École Supérieure d'Art d'Aix-en-Provence (ESAAix)."
+      },
+      exhibitions: [
+        { year: "2026", en: "<strong>Reversal of Fortune</strong> (with Cleri Demaria Fanelli), DÉRIVE CONTINUE, Non-Maison, Aix-en-Provence", fr: "<strong>Reversal of Fortune</strong> (avec Cleri Demaria Fanelli), DÉRIVE CONTINUE, Non-Maison, Aix-en-Provence" },
+        { year: "2026", en: "<strong>Hack the Game</strong>, 17th Biennale des Écoles d'Art en Méditerranée, Tétouan, Morocco", fr: "<strong>Hack the Game</strong>, 17e Biennale des Écoles d'Art en Méditerranée, Tétouan, Maroc" },
+        { year: "2026", en: "<strong>CHRONIQUES</strong>, Biennale des Imaginaires Numériques, La Manufacture, Aix-en-Provence", fr: "<strong>CHRONIQUES</strong>, Biennale des Imaginaires Numériques, La Manufacture, Aix-en-Provence" },
+        { year: "2025", en: "<strong>Vivre Avec</strong>, Ateliers Jeanne Barret, Marseille", fr: "<strong>Vivre Avec</strong>, Ateliers Jeanne Barret, Marseille" },
+        { year: "2025", en: "<strong>Créatures de substitution</strong>, Aix-en-Provence", fr: "<strong>Créatures de substitution</strong>, Aix-en-Provence" },
+        { year: "2024", en: "<strong>Jouer Autrement</strong>, Biennale d'Aix-en-Provence", fr: "<strong>Jouer Autrement</strong>, Biennale d'Aix-en-Provence" }
+      ],
+      education: [
+        { year: "2026–", en: "<strong>DNSEP</strong> (Master of Fine Arts), École Supérieure d'Art d'Aix-en-Provence (ESAAix)", fr: "<strong>DNSEP</strong> (Master), École Supérieure d'Art d'Aix-en-Provence (ESAAix)" },
+        { year: "2024–2026", en: "<strong>DNA</strong> (Bachelor of Fine Arts), ESAAix", fr: "<strong>DNA</strong> (Licence), ESAAix" },
+        { year: "2022–2024", en: "<strong>Visual Arts</strong> (L1–L2), Université de Rennes 2", fr: "<strong>Arts Plastiques</strong> (L1–L2), Université de Rennes 2" },
+        { year: "2020–2022", en: "<strong>Life Sciences</strong> (L1–L2), Université de Strasbourg", fr: "<strong>Sciences de la Vie</strong> (L1–L2), Université de Strasbourg" }
+      ]
+    };
+
+    /* ==========================================================================
+       2. APPLICATION STATE
+       ========================================================================== */
+    const state = {
+      view: "works",
+      lang: "en",
+      theme: "white",
+      activeWorkId: null,
+      lightboxIndex: null
+    };
+
+    const appView = document.getElementById("appView");
+    const viewLabel = document.getElementById("viewLabel");
+    const sidebar = document.getElementById("sidebar");
+    const sidebarWorkList = document.getElementById("sidebarWorkList");
+    const mobileMenuBtn = document.getElementById("mobileMenuBtn");
+    const mobileBackdrop = document.getElementById("mobileBackdrop");
+    const hoverPreview = document.getElementById("hoverPreview");
+    const hoverCanvas = document.getElementById("hoverCanvas");
+
+    const dossierBackdrop = document.getElementById("dossierBackdrop");
+    const dossierMeta = document.getElementById("dossierMeta");
+    const dossierGallery = document.getElementById("dossierGallery");
+    const lightbox = document.getElementById("lightbox");
+    const lightboxMediaWrap = document.getElementById("lightboxMediaWrap");
+    const lightboxCaption = document.getElementById("lightboxCaption");
+    const lightboxTitle = document.getElementById("lightboxTitle");
+
+    /* ==========================================================================
+       3. PROCEDURAL SPECIMEN PLATE GENERATOR (HIGH-CRAFT PLACEHOLDER ARTWORKS)
+       ========================================================================== */
+    function renderSpecimenCanvas(canvas, workId, variant = 0) {
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      const w = canvas.width;
+      const h = canvas.height;
+      const isDark = state.theme === "dark";
+
+      // Deterministic pseudo-random helper
+      let seed = (workId.length * 137 + variant * 911 + 42) % 10000;
+      const rand = () => {
+        seed = (seed * 16807) % 2147483647;
+        return (seed - 1) / 2147483646;
+      };
+
+      // Clinical paper / darkroom ground
+      ctx.fillStyle = isDark ? "#131313" : "#F8F8F7";
+      ctx.fillRect(0, 0, w, h);
+
+      // Subtle atmospheric studio lighting gradient
+      const bgGrad = ctx.createRadialGradient(
+        w * (0.45 + variant * 0.08),
+        h * 0.42,
+        w * 0.05,
+        w * 0.5,
+        h * 0.5,
+        w * 0.8
+      );
+      bgGrad.addColorStop(0, isDark ? "rgba(255,255,255,0.035)" : "rgba(0,0,0,0.015)");
+      bgGrad.addColorStop(1, isDark ? "rgba(0,0,0,0.22)" : "rgba(0,0,0,0.045)");
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, w, h);
+
+      const ink = isDark ? "rgba(242,242,242," : "rgba(18,18,18,";
+      const sage = isDark ? "rgba(104,126,107," : "rgba(75,92,78,";
+
+      ctx.save();
+
+      if (workId === "ex-vivo") {
+        // Real-time 3D facial landmark mesh & translucent cellular contour
+        const cx = w * 0.5;
+        const cy = h * 0.5;
+        const rx = w * 0.23;
+        const ry = h * 0.31;
+
+        for (let ring = 0; ring < 7; ring++) {
+          ctx.beginPath();
+          const scale = 0.35 + ring * 0.12;
+          for (let a = 0; a <= Math.PI * 2 + 0.1; a += 0.14) {
+            const wobble = Math.sin(a * 3 + variant * 1.4 + ring) * 8 + Math.cos(a * 5 - ring) * 4;
+            const px = cx + Math.cos(a) * (rx * scale + wobble);
+            const py = cy + Math.sin(a) * (ry * scale + wobble);
+            if (a === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.closePath();
+          ctx.strokeStyle = ring % 2 === 0 ? `${ink}${0.18 + ring * 0.04})` : `${sage}0.38)`;
+          ctx.lineWidth = ring === 4 ? 1.4 : 0.8;
+          ctx.stroke();
+        }
+
+        // Landmark nodes
+        for (let i = 0; i < 28; i++) {
+          const a = rand() * Math.PI * 2;
+          const r = 0.2 + rand() * 0.75;
+          const px = cx + Math.cos(a) * rx * r;
+          const py = cy + Math.sin(a) * ry * r;
+          ctx.fillStyle = i % 5 === 0 ? `${sage}0.85)` : `${ink}0.55)`;
+          ctx.beginPath();
+          ctx.arc(px, py, i % 5 === 0 ? 2.6 : 1.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      } else if (workId === "in-silico") {
+        // Sculpted 3D tissue terrain wireframe strata
+        const rows = 22;
+        const cols = 32;
+        for (let r = 0; r < rows; r++) {
+          ctx.beginPath();
+          for (let c = 0; c <= cols; c++) {
+            const u = c / cols;
+            const v = r / rows;
+            const x = w * 0.08 + u * w * 0.84;
+            const ridge =
+              Math.sin(u * Math.PI * 2.6 + variant) * 28 +
+              Math.cos(v * Math.PI * 3.1 + u * 4) * 18;
+            const y = h * 0.22 + v * h * 0.58 + ridge * Math.sin(u * Math.PI);
+            if (c === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
+          ctx.strokeStyle = r % 4 === 0 ? `${sage}0.45)` : `${ink}${0.12 + (r / rows) * 0.22})`;
+          ctx.lineWidth = r % 4 === 0 ? 1.2 : 0.75;
+          ctx.stroke();
+        }
+      } else if (workId === "frankenstein") {
+        // Expanding polyurethane foam clusters + wire tension arcs
+        const cx = w * 0.5;
+        const cy = h * 0.5;
+        for (let i = 0; i < 16; i++) {
+          const bx = cx + (rand() - 0.5) * w * 0.36;
+          const by = cy + (rand() - 0.5) * h * 0.42;
+          const rad = 22 + rand() * 54;
+          const g = ctx.createRadialGradient(bx - rad * 0.25, by - rad * 0.25, 2, bx, by, rad);
+          g.addColorStop(0, isDark ? "rgba(215,212,202,0.22)" : "rgba(195,188,170,0.42)");
+          g.addColorStop(0.7, isDark ? "rgba(95,92,84,0.16)" : "rgba(120,115,102,0.18)");
+          g.addColorStop(1, "rgba(0,0,0,0)");
+          ctx.fillStyle = g;
+          ctx.beginPath();
+          ctx.arc(bx, by, rad, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = `${ink}0.16)`;
+          ctx.lineWidth = 0.7;
+          ctx.stroke();
+        }
+        // Metal wire sutures
+        ctx.strokeStyle = `${ink}0.62)`;
+        ctx.lineWidth = 1.2;
+        for (let i = 0; i < 5; i++) {
+          ctx.beginPath();
+          ctx.moveTo(w * (0.2 + rand() * 0.2), h * (0.2 + rand() * 0.6));
+          ctx.bezierCurveTo(
+            w * (0.35 + rand() * 0.3),
+            h * (0.15 + rand() * 0.7),
+            w * (0.45 + rand() * 0.3),
+            h * (0.15 + rand() * 0.7),
+            w * (0.65 + rand() * 0.2),
+            h * (0.2 + rand() * 0.6)
+          );
+          ctx.stroke();
+        }
+      } else if (workId === "hypha") {
+        // Wall installation: steel nail points + hanging translucent silicone filaments
+        const nails = [];
+        const count = 6 + variant;
+        for (let i = 0; i < count; i++) {
+          nails.push({
+            x: w * (0.16 + (i / (count - 1)) * 0.68),
+            y: h * (0.24 + (rand() - 0.5) * 0.16)
+          });
+        }
+        // Hanging catenary silicone strands
+        for (let i = 0; i < nails.length - 1; i++) {
+          const a = nails[i];
+          const b = nails[i + 1];
+          const sag = 55 + rand() * 110;
+          ctx.beginPath();
+          ctx.moveTo(a.x, a.y);
+          ctx.quadraticCurveTo((a.x + b.x) * 0.5, Math.max(a.y, b.y) + sag, b.x, b.y);
+          ctx.strokeStyle = isDark ? "rgba(235,235,230,0.32)" : "rgba(40,45,42,0.22)";
+          ctx.lineWidth = 3.2;
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.moveTo(a.x, a.y + 4);
+          ctx.quadraticCurveTo((a.x + b.x) * 0.5, Math.max(a.y, b.y) + sag + 14, b.x, b.y + 4);
+          ctx.strokeStyle = `${ink}0.08)`;
+          ctx.lineWidth = 1.2;
+          ctx.stroke();
+        }
+        // Steel nails
+        nails.forEach((n) => {
+          ctx.fillStyle = `${ink}0.85)`;
+          ctx.beginPath();
+          ctx.arc(n.x, n.y, 2.8, 0, Math.PI * 2);
+          ctx.fill();
+        });
+      } else if (workId === "osmosis") {
+        // Oxidized steel, burlap weave, cement grain & latex membrane
+        ctx.strokeStyle = `${ink}0.06)`;
+        ctx.lineWidth = 0.8;
+        for (let x = w * 0.18; x < w * 0.82; x += 9) {
+          ctx.beginPath();
+          ctx.moveTo(x, h * 0.16);
+          ctx.lineTo(x, h * 0.84);
+          ctx.stroke();
+        }
+        for (let y = h * 0.16; y < h * 0.84; y += 9) {
+          ctx.beginPath();
+          ctx.moveTo(w * 0.18, y);
+          ctx.lineTo(w * 0.82, y);
+          ctx.stroke();
+        }
+        // Oxidation rust bleed
+        for (let i = 0; i < 4; i++) {
+          const ox = w * (0.3 + rand() * 0.4);
+          const oy = h * (0.3 + rand() * 0.4);
+          const r = 45 + rand() * 75;
+          const rg = ctx.createRadialGradient(ox, oy, 4, ox, oy, r);
+          rg.addColorStop(0, "rgba(138, 78, 52, 0.36)");
+          rg.addColorStop(0.6, "rgba(115, 76, 58, 0.14)");
+          rg.addColorStop(1, "rgba(115, 76, 58, 0)");
+          ctx.fillStyle = rg;
+          ctx.beginPath();
+          ctx.arc(ox, oy, r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        // Rigid steel bar
+        ctx.fillStyle = `${ink}0.24)`;
+        ctx.fillRect(w * 0.24, h * (0.46 + variant * 0.04), w * 0.52, 10);
+      } else if (workId === "multiple-ergonomy") {
+        // Sequential ergonomic posture arcs & apparatus lines
+        for (let i = 0; i < 6; i++) {
+          const shift = (i - 2.5) * 26;
+          ctx.beginPath();
+          ctx.ellipse(w * 0.5 + shift, h * 0.52, 58, 118, (i - 2) * 0.14 + variant * 0.1, 0, Math.PI * 2);
+          ctx.strokeStyle = i === 3 ? `${sage}0.65)` : `${ink}${0.12 + i * 0.05})`;
+          ctx.lineWidth = i === 3 ? 1.5 : 0.9;
+          ctx.stroke();
+        }
+      } else {
+        // Chair Jesus: biomorphic skeletal-domestic silhouette
+        const cx = w * 0.5;
+        const cy = h * 0.52;
+        ctx.strokeStyle = `${ink}0.42)`;
+        ctx.lineWidth = 1.4;
+        // Chair frame geometry
+        ctx.beginPath();
+        ctx.moveTo(cx - 56, cy - 110);
+        ctx.lineTo(cx - 56, cy + 95);
+        ctx.moveTo(cx - 56, cy + 8);
+        ctx.lineTo(cx + 58, cy + 8);
+        ctx.lineTo(cx + 58, cy + 95);
+        ctx.stroke();
+
+        // Biomorphic wax/clay mass resting on structure
+        ctx.beginPath();
+        ctx.moveTo(cx - 52, cy - 42);
+        ctx.bezierCurveTo(cx - 10, cy - 75, cx + 65, cy - 30, cx + 48, cy + 16);
+        ctx.bezierCurveTo(cx + 28, cy + 52, cx - 35, cy + 40, cx - 52, cy - 42);
+        ctx.fillStyle = isDark ? "rgba(220,218,210,0.12)" : "rgba(60,64,60,0.09)";
+        ctx.fill();
+        ctx.strokeStyle = `${sage}0.65)`;
+        ctx.stroke();
+      }
+
+      ctx.restore();
+    }
+
+    /* ==========================================================================
+       4. RENDER VIEWS
+       ========================================================================== */
+    function handleImgFallback(img) {
+      const src = img.getAttribute("src") || "";
+      if (!src || src.startsWith("http")) return;
+      if (src.includes("frenkenstein") && !img.dataset.fbSpell) {
+        img.dataset.fbSpell = "1";
+        img.src = src.replace("frenkenstein", "frankenstein");
+        return;
+      }
+      const step = Number(img.dataset.fb || 0);
+      const base = src.replace(/\.(jpg|jpeg|png|webp)$/i, "");
+      const exts = [".png", ".jpeg", ".webp", ""];
+      if (step < exts.length) {
+        img.dataset.fb = String(step + 1);
+        img.src = base + exts[step];
+      } else {
+        img.onerror = null;
+      }
+    }
+
+    function renderSidebarWorks() {
+      sidebarWorkList.innerHTML = WORKS.map((w) => {
+        const activeClass = state.activeWorkId === w.id ? " active" : "";
+        return `<li><button type="button" class="sidebar-work-btn${activeClass}" data-open-work="${w.id}">${w.title}</button></li>`;
+      }).join("");
+    }
+
+    function updateNavLabels() {
+      document.querySelectorAll("[data-en]").forEach((el) => {
+        el.textContent = el.getAttribute(`data-${state.lang}`);
+      });
+
+      document.querySelectorAll(".nav-link").forEach((link) => {
+        link.classList.toggle("active", link.dataset.view === state.view);
+      });
+
+      const activeNav = document.querySelector(`.nav-link[data-view="${state.view}"]`);
+      if (activeNav) {
+        viewLabel.textContent = activeNav.getAttribute(`data-${state.lang}`);
+      }
+
+      document.querySelectorAll("[data-lang]").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.lang === state.lang);
+      });
+
+      document.querySelectorAll("[data-theme-set]").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.themeSet === state.theme);
+      });
+    }
+
+    function renderWorksView() {
+      appView.innerHTML = `
+        <section class="works-list" aria-label="${state.lang === "fr" ? "Liste des œuvres" : "Works list"}">
+          ${WORKS.map((w) => `
+            <button type="button" class="work-row" data-open-work="${w.id}" data-hover-work="${w.id}">
+              <span class="work-row-title">${w.title}</span>
+              <span class="work-row-medium">${w.medium[state.lang]}</span>
+              <span class="work-row-year">${w.year}</span>
+            </button>
+          `).join("")}
+        </section>
+      `;
+    }
+
+    function renderPlatesView() {
+      appView.innerHTML = `
+        <section class="plates-grid" aria-label="${state.lang === "fr" ? "Planches" : "Plates"}">
+          ${WORKS.map((w) => {
+            const firstPlate = w.plates[0];
+            const classes = [
+              "plate-card",
+              w.layout.span || "",
+              w.layout.landscape ? "landscape" : "",
+              w.layout.offset ? "offset-1" : ""
+            ].filter(Boolean).join(" ");
+
+            const mediaHtml = firstPlate.src
+              ? `<img src="${firstPlate.src}" alt="${w.title}" loading="lazy" onerror="handleImgFallback(this)" />`
+              : `<canvas width="720" height="${w.layout.landscape ? 540 : 900}" data-specimen="${w.id}" data-variant="0"></canvas>`;
+
+            return `
+              <button type="button" class="${classes}" data-open-work="${w.id}">
+                <div class="plate-frame">${mediaHtml}</div>
+                <div class="plate-caption">
+                  <span class="plate-title">${w.title}</span>
+                  <span class="plate-year mono">${w.year}</span>
+                </div>
+              </button>
+            `;
+          }).join("")}
+        </section>
+      `;
+
+      appView.querySelectorAll("canvas[data-specimen]").forEach((c) => {
+        renderSpecimenCanvas(c, c.dataset.specimen, Number(c.dataset.variant || 0));
+      });
+    }
+
+    function renderTextsView() {
+      const isFr = state.lang === "fr";
+      appView.innerHTML = `
+        <section class="texts-column" aria-label="${isFr ? "Textes" : "Texts"}">
+          <nav class="texts-toc" aria-label="${isFr ? "Index des textes" : "Texts index"}">
+            <span class="texts-toc-label mono">${isFr ? "Index" : "Index"}</span>
+            ${TEXTS.map((t) => `
+              <button type="button" class="texts-toc-btn" data-jump-text="${t.id}">${t.title}</button>
+            `).join("")}
+          </nav>
+
+          ${TEXTS.map((t) => {
+            const metaLabel = !isFr && t.lang ? `${t.date} · ${t.lang}` : t.date;
+            let bodyHtml = "";
+            if (t.type === "poem") {
+              bodyHtml = `
+                ${t.epigraph ? `<p class="text-epigraph">${t.epigraph}</p>` : ""}
+                <pre class="text-poem">${t.poem}</pre>
+              `;
+            } else {
+              bodyHtml = `
+                <div class="text-paragraphs">
+                  ${t.paragraphs.map((p) => `<p class="text-body${p.breakBefore ? " break-before" : ""}${p.italic ? " italic" : ""}">${p.text}</p>`).join("")}
+                </div>
+              `;
+            }
+            return `
+              <article class="text-entry" id="text-${t.id}">
+                <header class="text-header">
+                  <h2 class="text-title">${t.title}</h2>
+                  <span class="text-date mono">${metaLabel}</span>
+                </header>
+                ${bodyHtml}
+              </article>
+            `;
+          }).join("")}
+        </section>
+      `;
+    }
+
+    function renderInfoView() {
+      const isFr = state.lang === "fr";
+      appView.innerHTML = `
+        <section class="info-grid" aria-label="Info and CV">
+          <div class="info-block">
+            <h2 class="info-heading mono">${isFr ? "Pratique" : "Practice"}</h2>
+            <p class="info-statement">${CV_DATA.statement[state.lang]}</p>
+
+            <div style="margin-top: 20px;">
+              <h2 class="info-heading mono" style="margin-bottom: 12px;">Contact</h2>
+              <div class="contact-links">
+                <a href="mailto:tunaszgn@gmail.com" class="contact-link">tunaszgn@gmail.com</a>
+                <a href="https://instagram.com/tuna_suzgun" target="_blank" rel="noopener noreferrer" class="contact-link">@tuna_suzgun</a>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div class="cv-section">
+              <h2 class="info-heading mono">${isFr ? "Expositions & Performances sélectionnées" : "Selected Exhibitions & Performances"}</h2>
+              <ul class="cv-list">
+                ${CV_DATA.exhibitions.map((ex) => `
+                  <li class="cv-item">
+                    <span class="cv-year mono">${ex.year}</span>
+                    <span class="cv-desc">${ex[state.lang]}</span>
+                  </li>
+                `).join("")}
+              </ul>
+            </div>
+
+            <div class="cv-section">
+              <h2 class="info-heading mono">${isFr ? "Formation" : "Education"}</h2>
+              <ul class="cv-list">
+                ${CV_DATA.education.map((ed) => `
+                  <li class="cv-item">
+                    <span class="cv-year mono">${ed.year}</span>
+                    <span class="cv-desc">${ed[state.lang]}</span>
+                  </li>
+                `).join("")}
+              </ul>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    function render() {
+      updateNavLabels();
+      renderSidebarWorks();
+
+      if (state.view === "works") renderWorksView();
+      else if (state.view === "plates") renderPlatesView();
+      else if (state.view === "texts") renderTextsView();
+      else if (state.view === "info") renderInfoView();
+
+      if (state.activeWorkId) {
+        renderDossierContent(state.activeWorkId);
+      }
+    }
+
+    /* ==========================================================================
+       5. MONOGRAPH DOSSIER OVERLAY & NESTED LIGHTBOX
+       ========================================================================== */
+    function openDossier(workId) {
+      state.activeWorkId = workId;
+      hideHoverPreview();
+      closeMobileMenu();
+      renderSidebarWorks();
+      renderDossierContent(workId);
+      dossierBackdrop.classList.add("open");
+      document.body.classList.add("no-scroll");
+      dossierGallery.scrollTop = 0;
+    }
+
+    function closeDossier() {
+      state.activeWorkId = null;
+      dossierBackdrop.classList.remove("open");
+      document.body.classList.remove("no-scroll");
+      dossierGallery.innerHTML = "";
+      renderSidebarWorks();
+    }
+
+    function renderDossierContent(workId) {
+      const work = WORKS.find((w) => w.id === workId);
+      if (!work) return;
+      const isFr = state.lang === "fr";
+
+      document.getElementById("dossierPrev").textContent = isFr ? "← Préc." : "← Prev";
+      document.getElementById("dossierNext").textContent = isFr ? "Suiv. →" : "Next →";
+      document.getElementById("dossierClose").textContent = isFr ? "Fermer / ESC" : "Close / ESC";
+
+      dossierMeta.innerHTML = `
+        <div class="dossier-title-block">
+          <h1 class="dossier-title" id="dossierTitle">${work.title}</h1>
+          <span class="dossier-year mono">${work.year}</span>
+        </div>
+
+        <div class="dossier-specs">
+          <div class="dossier-spec-row">
+            <span class="dossier-spec-label mono">${isFr ? "Médium" : "Medium"}</span>
+            <span class="dossier-spec-val">${work.medium[state.lang]}</span>
+          </div>
+          <div class="dossier-spec-row">
+            <span class="dossier-spec-label mono">${isFr ? "Format" : "Format"}</span>
+            <span class="dossier-spec-val">${work.dimensions[state.lang]}</span>
+          </div>
+          <div class="dossier-spec-row">
+            <span class="dossier-spec-label mono">${isFr ? "Contexte" : "Context"}</span>
+            <span class="dossier-spec-val">${work.exhibition[state.lang]}</span>
+          </div>
+        </div>
+
+        <p class="dossier-text">${work.statement[state.lang]}</p>
+
+        <div class="dossier-views-nav">
+          <span class="dossier-spec-label mono">${isFr ? "Documentation" : "Documentation"}</span>
+          ${work.plates.map((p, idx) => `
+            <button type="button" class="dossier-view-jump" data-jump-plate="${idx}">${p.label[state.lang]}</button>
+          `).join("")}
+          ${(work.vimeoId || work.videoSrc || work.youtubeId) ? `<button type="button" class="dossier-view-jump" data-jump-video="true">${isFr ? "Documentation vidéo" : "Video documentation"}</button>` : ""}
+        </div>
+      `;
+
+      const hasVideo = Boolean(work.vimeoId || work.videoSrc || work.youtubeId);
+      let videoHeaderRight = `<span>HD</span>`;
+      let videoPlayerHtml = "";
+
+      if (work.vimeoId) {
+        const vimeoUrl = work.vimeoHash
+          ? `https://player.vimeo.com/video/${work.vimeoId}?h=${work.vimeoHash}&title=0&byline=0&portrait=0`
+          : `https://player.vimeo.com/video/${work.vimeoId}?title=0&byline=0&portrait=0`;
+        videoHeaderRight = `<a href="https://vimeo.com/${work.vimeoId}" target="_blank" rel="noopener noreferrer" class="dossier-video-link">Vimeo ↗</a>`;
+        videoPlayerHtml = `
+          <div class="dossier-video-frame">
+            <iframe
+              src="${vimeoUrl}"
+              title="${work.title} — ${isFr ? "Documentation vidéo" : "Video documentation"}"
+              loading="lazy"
+              allow="autoplay; fullscreen; picture-in-picture; clipboard-write; encrypted-media"
+              allowfullscreen>
+            </iframe>
+          </div>`;
+      } else if (work.videoSrc) {
+        videoHeaderRight = `<span>MP4</span>`;
+        videoPlayerHtml = `
+          <div class="dossier-video-frame">
+            <video src="${work.videoSrc}" controls playsinline preload="metadata"></video>
+          </div>`;
+      } else if (work.youtubeId) {
+        const isLocalFile = window.location.protocol === "file:";
+        videoHeaderRight = `<a href="https://youtu.be/${work.youtubeId}" target="_blank" rel="noopener noreferrer" class="dossier-video-link">YouTube ↗</a>`;
+        videoPlayerHtml = isLocalFile
+          ? `
+          <div class="dossier-video-frame">
+            <a href="https://youtu.be/${work.youtubeId}" target="_blank" rel="noopener noreferrer" class="dossier-video-local">
+              <img src="https://img.youtube.com/vi/${work.youtubeId}/hqdefault.jpg" alt="${work.title}" />
+              <span class="dossier-video-local-badge">▶ ${isFr ? "Voir sur YouTube" : "Watch on YouTube"}</span>
+              <span class="dossier-video-local-note">${isFr ? "Aperçu fichier local (file://) — le lecteur intégré s'active automatiquement sur localhost ou GitHub Pages." : "Local file preview (file://) — embedded player activates automatically on localhost or GitHub Pages."}</span>
+            </a>
+          </div>`
+          : `
+          <div class="dossier-video-frame">
+            <iframe
+              src="https://www.youtube.com/embed/${work.youtubeId}?rel=0"
+              title="${work.title} — ${isFr ? "Documentation vidéo" : "Video documentation"}"
+              loading="lazy"
+              referrerpolicy="strict-origin-when-cross-origin"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              allowfullscreen>
+            </iframe>
+          </div>`;
+      }
+
+      const videoHtml = (hasVideo || work.videoNote) ? `
+        <div class="dossier-video-block" id="dossier-video">
+          <div class="dossier-video-header mono">
+            <span>${isFr ? "Documentation temps réel / Vidéo" : "Time-Based / Interactive Documentation"}</span>
+            ${videoHeaderRight}
+          </div>
+          ${videoPlayerHtml}
+          ${work.videoNote ? `<p class="dossier-video-desc">${work.videoNote[state.lang]}</p>` : ""}
+        </div>
+      ` : "";
+
+      dossierGallery.innerHTML = `
+        ${work.plates.map((p, idx) => {
+          const mediaHtml = p.src
+            ? `<img src="${p.src}" alt="${work.title} — ${p.label[state.lang]}" onerror="handleImgFallback(this)" />`
+            : `<canvas width="${p.portrait ? 840 : 1120}" height="${p.portrait ? 1050 : 700}" data-dossier-specimen="${work.id}" data-variant="${p.variant}"></canvas>`;
+          return `
+            <figure class="dossier-plate" id="dossier-plate-${idx}" style="margin:0;">
+              <button type="button" class="dossier-plate-btn${p.fullFrame ? " full-frame" : (p.portrait ? " portrait" : "")}" data-open-lightbox="${idx}">
+                ${mediaHtml}
+              </button>
+              <figcaption class="dossier-plate-caption">${p.caption[state.lang]}</figcaption>
+            </figure>
+          `;
+        }).join("")}
+        ${videoHtml}
+      `;
+
+      dossierGallery.querySelectorAll("canvas[data-dossier-specimen]").forEach((c) => {
+        renderSpecimenCanvas(c, c.dataset.dossierSpecimen, Number(c.dataset.variant || 0));
+      });
+    }
+
+    function stepDossier(dir) {
+      if (!state.activeWorkId) return;
+      const idx = WORKS.findIndex((w) => w.id === state.activeWorkId);
+      const nextIdx = (idx + dir + WORKS.length) % WORKS.length;
+      openDossier(WORKS[nextIdx].id);
+    }
+
+    function openLightbox(plateIndex) {
+      const work = WORKS.find((w) => w.id === state.activeWorkId);
+      if (!work) return;
+      state.lightboxIndex = plateIndex;
+      renderLightboxPlate();
+      lightbox.classList.add("open");
+    }
+
+    function closeLightbox() {
+      state.lightboxIndex = null;
+      lightbox.classList.remove("open");
+    }
+
+    function renderLightboxPlate() {
+      const work = WORKS.find((w) => w.id === state.activeWorkId);
+      if (!work || state.lightboxIndex === null) return;
+      const plate = work.plates[state.lightboxIndex];
+
+      lightboxTitle.textContent = `${work.title} — ${work.year}`;
+      lightboxCaption.textContent = plate.caption[state.lang];
+
+      if (plate.src) {
+        lightboxMediaWrap.innerHTML = `<img src="${plate.src}" alt="${work.title}" onerror="handleImgFallback(this)" />`;
+      } else {
+        const w = plate.portrait ? 960 : 1280;
+        const h = plate.portrait ? 1200 : 800;
+        lightboxMediaWrap.innerHTML = `<canvas id="lightboxCanvas" width="${w}" height="${h}"></canvas>`;
+        renderSpecimenCanvas(document.getElementById("lightboxCanvas"), work.id, plate.variant);
+      }
+    }
+
+    function stepLightbox(dir) {
+      const work = WORKS.find((w) => w.id === state.activeWorkId);
+      if (!work || state.lightboxIndex === null) return;
+      state.lightboxIndex = (state.lightboxIndex + dir + work.plates.length) % work.plates.length;
+      renderLightboxPlate();
+    }
+
+    /* ==========================================================================
+       6. VISCOUS FLOATING HOVER PREVIEW (DESKTOP WORKS LIST)
+       ========================================================================== */
+    const pointer = { x: 0, y: 0, tx: 0, ty: 0, active: false, workId: null };
+
+    function showHoverPreview(workId) {
+      if (window.innerWidth <= 768) return;
+      pointer.active = true;
+      if (pointer.workId !== workId) {
+        pointer.workId = workId;
+        const work = WORKS.find((w) => w.id === workId);
+        if (work && work.plates[0].src) {
+          hoverPreview.innerHTML = `<img src="${work.plates[0].src}" alt="" onerror="handleImgFallback(this)" />`;
+        } else {
+          if (!hoverPreview.querySelector("canvas")) {
+            hoverPreview.innerHTML = `<canvas id="hoverCanvas" width="480" height="600"></canvas>`;
+          }
+          renderSpecimenCanvas(hoverPreview.querySelector("canvas"), workId, 0);
+        }
+      }
+      hoverPreview.classList.add("visible");
+    }
+
+    function hideHoverPreview() {
+      pointer.active = false;
+      hoverPreview.classList.remove("visible");
+    }
+
+    function animateHoverPreview() {
+      if (pointer.active) {
+        pointer.x += (pointer.tx - pointer.x) * 0.14;
+        pointer.y += (pointer.ty - pointer.y) * 0.14;
+        const w = hoverPreview.offsetWidth || 240;
+        const h = hoverPreview.offsetHeight || 240;
+        const px = Math.min(pointer.x + 28, window.innerWidth - w - 20);
+        const py = Math.max(60, Math.min(pointer.y - h * 0.5, window.innerHeight - h - 20));
+        hoverPreview.style.transform = `translate3d(${px}px, ${py}px, 0) scale(1)`;
+      }
+      requestAnimationFrame(animateHoverPreview);
+    }
+
+    /* ==========================================================================
+       7. WHISPER-SUBTLE ORGANIC MEMBRANE BACKGROUND CANVAS
+       ========================================================================== */
+    function initMembraneCanvas() {
+      const canvas = document.getElementById("membraneCanvas");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      let w = 0;
+      let h = 0;
+      let t = 0;
+
+      function resize() {
+        w = canvas.width = window.innerWidth;
+        h = canvas.height = window.innerHeight;
+      }
+      resize();
+      window.addEventListener("resize", resize);
+
+      function draw() {
+        t += 0.0022;
+        ctx.clearRect(0, 0, w, h);
+        const isDark = state.theme === "dark";
+        ctx.strokeStyle = isDark ? "#FFFFFF" : "#111111";
+        ctx.lineWidth = 1;
+
+        const centers = [
+          { x: w * 0.72 + Math.sin(t * 0.8) * 35, y: h * 0.34 + Math.cos(t * 0.6) * 28 },
+          { x: w * 0.34 + Math.cos(t * 0.5) * 40, y: h * 0.74 + Math.sin(t * 0.7) * 32 }
+        ];
+
+        centers.forEach((c, ci) => {
+          for (let ring = 1; ring <= 6; ring++) {
+            const baseR = ring * 68 + ci * 18;
+            ctx.beginPath();
+            for (let a = 0; a <= Math.PI * 2 + 0.12; a += 0.12) {
+              const deform =
+                Math.sin(a * 3 + t + ring * 0.4 + ci) * 16 +
+                Math.cos(a * 2 - t * 0.7 + ring) * 12;
+              const rx = c.x + Math.cos(a) * (baseR + deform);
+              const ry = c.y + Math.sin(a) * (baseR * 0.84 + deform);
+              if (a === 0) ctx.moveTo(rx, ry);
+              else ctx.lineTo(rx, ry);
+            }
+            ctx.closePath();
+            ctx.stroke();
+          }
+        });
+
+        requestAnimationFrame(draw);
+      }
+      draw();
+    }
+
+    /* ==========================================================================
+       8. NAVIGATION, EVENTS & LIVE MARSEILLE CET CLOCK
+       ========================================================================== */
+    function closeMobileMenu() {
+      sidebar.classList.remove("open");
+      mobileBackdrop.classList.remove("open");
+      mobileMenuBtn.setAttribute("aria-expanded", "false");
+    }
+
+    function parseHash() {
+      const h = (window.location.hash || "#works").replace("#", "");
+      if (["works", "plates", "texts", "info"].includes(h)) {
+        state.view = h;
+      } else {
+        state.view = "works";
+      }
+    }
+
+    // Delegated click handler
+    document.addEventListener("click", (e) => {
+      const openWorkBtn = e.target.closest("[data-open-work]");
+      if (openWorkBtn) {
+        openDossier(openWorkBtn.dataset.openWork);
+        return;
+      }
+
+      const langBtn = e.target.closest("[data-lang]");
+      if (langBtn) {
+        state.lang = langBtn.dataset.lang;
+        document.documentElement.lang = state.lang;
+        render();
+        return;
+      }
+
+      const themeBtn = e.target.closest("[data-theme-set]");
+      if (themeBtn) {
+        state.theme = themeBtn.dataset.themeSet;
+        document.documentElement.setAttribute("data-theme", state.theme);
+        render();
+        return;
+      }
+
+      const jumpBtn = e.target.closest("[data-jump-plate]");
+      if (jumpBtn) {
+        const target = document.getElementById(`dossier-plate-${jumpBtn.dataset.jumpPlate}`);
+        if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+        return;
+      }
+
+      const jumpVideoBtn = e.target.closest("[data-jump-video]");
+      if (jumpVideoBtn) {
+        const target = document.getElementById("dossier-video");
+        if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+        return;
+      }
+
+      const jumpTextBtn = e.target.closest("[data-jump-text]");
+      if (jumpTextBtn) {
+        const target = document.getElementById(`text-${jumpTextBtn.dataset.jumpText}`);
+        if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+        return;
+      }
+
+      const lbBtn = e.target.closest("[data-open-lightbox]");
+      if (lbBtn) {
+        openLightbox(Number(lbBtn.dataset.openLightbox));
+        return;
+      }
+
+      if (e.target.closest(".nav-link") || e.target.closest(".brand")) {
+        closeMobileMenu();
+      }
+    });
+
+    // Hover preview events for Works rows
+    appView.addEventListener("mousemove", (e) => {
+      pointer.tx = e.clientX;
+      pointer.ty = e.clientY;
+      const row = e.target.closest("[data-hover-work]");
+      if (row) showHoverPreview(row.dataset.hoverWork);
+      else hideHoverPreview();
+    });
+
+    appView.addEventListener("mouseleave", hideHoverPreview);
+
+    // Dossier & Lightbox controls
+    document.getElementById("dossierPrev").addEventListener("click", () => stepDossier(-1));
+    document.getElementById("dossierNext").addEventListener("click", () => stepDossier(1));
+    document.getElementById("dossierClose").addEventListener("click", closeDossier);
+    dossierBackdrop.addEventListener("click", (e) => {
+      if (e.target === dossierBackdrop) closeDossier();
+    });
+
+    document.getElementById("lightboxPrev").addEventListener("click", () => stepLightbox(-1));
+    document.getElementById("lightboxNext").addEventListener("click", () => stepLightbox(1));
+    document.getElementById("lightboxClose").addEventListener("click", closeLightbox);
+    lightbox.addEventListener("click", (e) => {
+      if (e.target === lightbox) closeLightbox();
+    });
+
+    // Mobile drawer
+    mobileMenuBtn.addEventListener("click", () => {
+      const isOpen = sidebar.classList.toggle("open");
+      mobileBackdrop.classList.toggle("open", isOpen);
+      mobileMenuBtn.setAttribute("aria-expanded", String(isOpen));
+    });
+    mobileBackdrop.addEventListener("click", closeMobileMenu);
+
+    // Two-level ESC & Arrow key navigation
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        if (state.lightboxIndex !== null) closeLightbox();
+        else if (state.activeWorkId) closeDossier();
+        else closeMobileMenu();
+      } else if (state.lightboxIndex !== null) {
+        if (e.key === "ArrowLeft") stepLightbox(-1);
+        if (e.key === "ArrowRight") stepLightbox(1);
+      } else if (state.activeWorkId) {
+        if (e.key === "ArrowLeft") stepDossier(-1);
+        if (e.key === "ArrowRight") stepDossier(1);
+      }
+    });
+
+    window.addEventListener("hashchange", () => {
+      parseHash();
+      render();
+      window.scrollTo(0, 0);
+    });
+
+    /* Live Marseille CET Clock */
+    function updateMarseilleClock() {
+      const el = document.getElementById("cetClock");
+      if (!el) return;
+      try {
+        const timeStr = new Intl.DateTimeFormat("en-GB", {
+          timeZone: "Europe/Paris",
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit",
+          hour12: false
+        }).format(new Date());
+        el.textContent = `Marseille ${timeStr} CET`;
+      } catch (err) {
+        el.textContent = "Marseille, FR";
+      }
+    }
+
+    window.onload = function () {
+      parseHash();
+      render();
+      updateMarseilleClock();
+      setInterval(updateMarseilleClock, 1000);
+      initMembraneCanvas();
+      animateHoverPreview();
+    };
+  </script>
+</body>
+</html>
