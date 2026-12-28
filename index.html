@@ -1297,9 +1297,20 @@
       }
 
       .dossier-window {
-        width: 100vw;
-        height: 100vh;
+        width: 100%;
+        height: 100%;
+        height: 100dvh;
         border: none;
+      }
+
+      .dossier-topbar {
+        height: auto;
+        min-height: 52px;
+        padding: calc(10px + env(safe-area-inset-top, 0px)) 18px 10px;
+      }
+
+      .lightbox {
+        padding: calc(16px + env(safe-area-inset-top, 0px)) 18px calc(16px + env(safe-area-inset-bottom, 0px));
       }
 
       .lightbox-stage {
