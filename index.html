@@ -812,6 +812,28 @@
       color: var(--ink);
     }
 
+    .dossier-close-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      color: var(--ink);
+      border: 1px solid var(--ink);
+      padding: 6px 12px;
+      line-height: 1;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .dossier-close-btn:hover {
+      background-color: var(--ink);
+      color: var(--bg);
+    }
+
+    .dossier-close-icon {
+      font-size: 14px;
+      line-height: 1;
+      font-family: var(--font-sans);
+    }
+
     .dossier-body {
       flex: 1;
       min-height: 0;
@@ -1368,7 +1390,7 @@
           <button type="button" class="dossier-btn" id="dossierPrev">← Prev</button>
           <button type="button" class="dossier-btn" id="dossierNext">Next →</button>
         </div>
-        <button type="button" class="dossier-btn mono" id="dossierClose">Close / ESC</button>
+        <button type="button" class="dossier-close-btn mono" id="dossierClose" aria-label="Close"><span class="dossier-close-icon" aria-hidden="true">×</span><span>Close</span></button>
       </div>
       <div class="dossier-body">
         <aside class="dossier-meta" id="dossierMeta"></aside>
@@ -1381,7 +1403,7 @@
   <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Image Lightbox">
     <div class="lightbox-top mono">
       <span id="lightboxTitle"></span>
-      <button type="button" class="dossier-btn" id="lightboxClose">Close / ESC</button>
+      <button type="button" class="dossier-close-btn mono" id="lightboxClose" aria-label="Close"><span class="dossier-close-icon" aria-hidden="true">×</span><span>Close</span></button>
     </div>
     <div class="lightbox-stage">
       <button type="button" class="lightbox-arrow prev mono" id="lightboxPrev" aria-label="Previous plate">←</button>
@@ -2216,7 +2238,9 @@
 
       document.getElementById("dossierPrev").textContent = isFr ? "← Préc." : "← Prev";
       document.getElementById("dossierNext").textContent = isFr ? "Suiv. →" : "Next →";
-      document.getElementById("dossierClose").textContent = isFr ? "Fermer / ESC" : "Close / ESC";
+      const closeLabel = isFr ? "Fermer" : "Close";
+      document.getElementById("dossierClose").innerHTML = `<span class="dossier-close-icon" aria-hidden="true">×</span><span>${closeLabel}</span>`;
+      document.getElementById("lightboxClose").innerHTML = `<span class="dossier-close-icon" aria-hidden="true">×</span><span>${closeLabel}</span>`;
 
       dossierMeta.innerHTML = `
         <div class="dossier-title-block">
